@@ -1,0 +1,33 @@
+{
+  "name": "bili-xhs-publisher",
+  "version": "0.1.0",
+  "description": "Fast, cross-platform CLI & local Web UI for prefilling and publishing Bilibili graphic articles and Xiaohongshu graphic notes via Playwright",
+  "type": "module",
+  "bin": {
+    "bili-xhs": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "ui": "node ./bin/cli.mjs ui",
+    "login": "node ./bin/cli.mjs login",
+    "check": "node ./bin/cli.mjs check",
+    "validate": "node ./bin/cli.mjs validate",
+    "publish": "node ./bin/cli.mjs publish"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "bilibili",
+    "xiaohongshu",
+    "playwright",
+    "cli",
+    "publisher"
+  ],
+  "author": "moneyystollings-prog",
+  "license": "MIT",
+  "dependencies": {
+    "playwright-core": "^1.52.0",
+    "yaml": "^2.7.0"
+  }
+}

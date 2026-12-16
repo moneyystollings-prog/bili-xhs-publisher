@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="session-token" content="__SESSION_TOKEN__" />
+  <title>bili-xhs-publisher · 本地图文发布台</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warn: #d97706;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn-bg: #fffbeb;
+      --err-bg: #fef2f2;
+      --info-bg: #eff6ff;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--info-bg);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .badge.err { background: var(--err-bg); color: var(--danger); border-color: #fecaca; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .counters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .counter-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-pill.over {
+      background: var(--err-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .counter-pill.trim-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      min-height: 200px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fafcff;
+      margin-bottom: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    details[open] summary {
+      margin-bottom: 12px;
+    }
+
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 14px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--info-bg);
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .dropzone strong {
+      color: var(--primary);
+    }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .image-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .image-thumb {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      background: #f1f5f9;
+      display: block;
+    }
+
+    .image-meta {
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .image-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .image-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      padding: 3px 0;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover { background: #e2e8f0; }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button.btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border) !important;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #f1f5f9; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-box.err { background: var(--err-bg); border-color: #fecaca; color: #991b1b; }
+    .alert-box.warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
+    .alert-box.ok { background: var(--ok-bg); border-color: #a7f3d0; color: #065f46; }
+
+    .alert-box ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+    }
+
+    .receipt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .receipt-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+
+    .receipt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .receipt-platform {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .receipt-details {
+      font-size: 0.82rem;
+      color: #475569;
+      display: grid;
+      gap: 3px;
+      word-break: break-word;
+    }
+
+    .login-status-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>bili-xhs-publisher · 本地图文发布台</h1>
+        <p>单源稿件 → Playwright 静默传图与预检 → 默认预填确认，绝不自动误发</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge">127.0.0.1 仅本机 · CSRF Token 已启用</span>
+        <button id="btnCheckLogin" class="btn btn-secondary" type="button">检查登录态</button>
+      </div>
+    </header>
+
+    <div id="loginStatusContainer" class="card" style="display:none; padding: 12px 18px;">
+      <div class="login-status-row" id="loginStatusRow"></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. 稿件内容</h2>
+
+          <div class="field">
+            <div class="field-header">
+              <label>目标平台</label>
+            </div>
+            <div class="checkbox-group">
+              <label class="check-label">
+                <input type="checkbox" id="platBili" value="bilibili" checked />
+                B 站专栏图文 (≤30 字)
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="platXhs" value="xiaohongshu" checked />
+                小红书图文 (≤20 字 · 1–18 图)
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="inputTitle">统一主标题</label>
+              <div class="counters">
+                <span id="biliCountPill" class="counter-pill">B站 0/30</span>
+                <span id="xhsCountPill" class="counter-pill">小红书 0/20</span>
+              </div>
+            </div>
+            <input type="text" id="inputTitle" placeholder="输入主标题（emoji 计 1 视觉字符）" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <div class="field-header">
+                <label for="inputBiliTitle">B 站专属标题（可选）</label>
+                <span id="biliOverrideCounter" class="counter-pill">留空沿用主标题</span>
+              </div>
+              <input type="text" id="inputBiliTitle" placeholder="覆盖 B 站标题（≤30 字）" />
+            </div>
+            <div class="field">
+              <div class="field-header">
+                <label for="inputXhsTitle">小红书专属标题（可选）</label>
+                <span id="xhsOverrideCounter" class="counter-pill">留空沿用主标题</span>
+              </div>
+              <input type="text" id="inputXhsTitle" placeholder="覆盖小红书标题（≤20 字）" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="inputTags">通用话题标签（逗号或空格分隔，自动去 #）</label>
+            </div>
+            <input type="text" id="inputTags" placeholder="例如：效率工具, 工作流, 自动化" />
+          </div>
+
+          <details>
+            <summary>平台差异化高级选项（专属标签 / 配图位置 / 自动截断 / CDP）</summary>
+            <div class="row-2">
+              <div class="field">
+                <label for="inputBiliTags">B 站专属标签（可选）</label>
+                <input type="text" id="inputBiliTags" placeholder="留空沿用通用标签" />
+              </div>
+              <div class="field">
+                <label for="inputXhsTags">小红书专属标签（可选）</label>
+                <input type="text" id="inputXhsTags" placeholder="留空沿用通用标签" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="selectBiliPos">B 站配图插入位置</label>
+                <select id="selectBiliPos">
+                  <option value="bottom" selected>正文底部 (bottom，默认)</option>
+                  <option value="top">正文顶部 (top)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inputCdpUrl">外部 Chrome CDP 地址（可选）</label>
+                <input type="text" id="inputCdpUrl" placeholder="留空自动使用托管持久化 Chrome" />
+              </div>
+            </div>
+            <div class="checkbox-group">
+              <label class="check-label">
+                <input type="checkbox" id="chkAutoTrim" />
+                超长标题自动截断 (--auto-trim)
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="chkKeepOpen" />
+                直接发布成功后保留标签页 (--keep-open)
+              </label>
+            </div>
+          </details>
+
+          <div class="field">
+            <div class="field-header">
+              <label for="inputBody">正文内容（支持 Markdown，发送前自动转为干净纯文本段落）</label>
+              <span id="bodyCountPill" class="counter-pill">0 字符</span>
+            </div>
+            <textarea id="inputBody" placeholder="在这里输入正文或粘贴 Markdown 内容..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>2. 配图上传</span>
+            <span id="imageCountPill" class="counter-pill">0/18 张</span>
+          </h2>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="拖拽或点击选择图片">
+            <p><strong>点击选择图片</strong> 或将图片拖拽到此处</p>
+            <p class="hint">支持 .jpg / .jpeg / .png / .webp（小红书必填 1–18 张）</p>
+            <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden />
+          </div>
+
+          <div id="imageGrid" class="image-grid"></div>
+
+          <div class="actions-bar" style="margin-top: 16px;">
+            <button id="btnValidate" class="btn btn-secondary" type="button">预检校验</button>
+            <button id="btnPrefill" class="btn btn-primary" type="button">一键预填确认</button>
+            <button id="btnPublish" class="btn btn-danger" type="button">一键直接发布</button>
+          </div>
+          <p class="hint">安全默认：「一键预填确认」仅填报并验真，停在发布按钮前；「一键直接发布」才会点击平台发布。</p>
+        </div>
+
+        <div class="card">
+          <h2>3. 校验与执行回执</h2>
+          <div id="feedbackArea">
+            <p class="hint" style="margin:0;">尚未执行校验或发布任务。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SESSION_TOKEN = '__SESSION_TOKEN__';
+      const ALLOWED_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+      const ALLOWED_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+      const MAX_IMAGES = 18;
+      const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter
+        ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+        : null;
+
+      function countVisualChars(text) {
+        if (!text) return 0;
+        const str = String(text);
+        if (!segmenter) return Array.from(str).length;
+        let count = 0;
+        for (const _ of segmenter.segment(str)) count += 1;
+        return count;
+      }
+
+      function getExt(name) {
+        const idx = String(name || '').lastIndexOf('.');
+        return idx >= 0 ? String(name).slice(idx).toLowerCase() : '';
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      const state = {
+        images: [],
+        busy: false
+      };
+
+      const els = {
+        platBili: document.getElementById('platBili'),
+        platXhs: document.getElementById('platXhs'),
+        inputTitle: document.getElementById('inputTitle'),
+        inputBiliTitle: document.getElementById('inputBiliTitle'),
+        inputXhsTitle: document.getElementById('inputXhsTitle'),
+        biliCountPill: document.getElementById('biliCountPill'),
+        xhsCountPill: document.getElementById('xhsCountPill'),
+        biliOverrideCounter: document.getElementById('biliOverrideCounter'),
+        xhsOverrideCounter: document.getElementById('xhsOverrideCounter'),
+        inputTags: document.getElementById('inputTags'),
+        inputBiliTags: document.getElementById('inputBiliTags'),
+        inputXhsTags: document.getElementById('inputXhsTags'),
+        selectBiliPos: document.getElementById('selectBiliPos'),
+        inputCdpUrl: document.getElementById('inputCdpUrl'),
+        chkAutoTrim: document.getElementById('chkAutoTrim'),
+        chkKeepOpen: document.getElementById('chkKeepOpen'),
+        inputBody: document.getElementById('inputBody'),
+        bodyCountPill: document.getElementById('bodyCountPill'),
+        dropzone: document.getElementById('dropzone'),
+        fileInput: document.getElementById('fileInput'),
+        imageGrid: document.getElementById('imageGrid'),
+        imageCountPill: document.getElementById('imageCountPill'),
+        btnCheckLogin: document.getElementById('btnCheckLogin'),
+        btnValidate: document.getElementById('btnValidate'),
+        btnPrefill: document.getElementById('btnPrefill'),
+        btnPublish: document.getElementById('btnPublish'),
+        feedbackArea: document.getElementById('feedbackArea'),
+        loginStatusContainer: document.getElementById('loginStatusContainer'),
+        loginStatusRow: document.getElementById('loginStatusRow')
+      };
+
+      function updateCounters() {
+        const base = els.inputTitle.value.trim();
+        const biliOv = els.inputBiliTitle.value.trim();
+        const xhsOv = els.inputXhsTitle.value.trim();
+        const autoTrim = els.chkAutoTrim.checked;
+
+        const effectiveBili = biliOv || base;
+        const effectiveXhs = xhsOv || base;
+        const biliLen = countVisualChars(effectiveBili);
+        const xhsLen = countVisualChars(effectiveXhs);
+
+        els.biliCountPill.textContent = 'B站 ' + biliLen + '/30';
+        els.biliCountPill.className = 'counter-pill' + (biliLen > 30 ? (autoTrim ? ' trim-warn' : ' over') : '');
+
+        els.xhsCountPill.textContent = '小红书 ' + xhsLen + '/20';
+        els.xhsCountPill.className = 'counter-pill' + (xhsLen > 20 ? (autoTrim ? ' trim-warn' : ' over') : '');
+
+        els.biliOverrideCounter.textContent = biliOv ? countVisualChars(biliOv) + '/30' : '留空沿用主标题';
+        els.xhsOverrideCounter.textContent = xhsOv ? countVisualChars(xhsOv) + '/20' : '留空沿用主标题';
+
+        els.bodyCountPill.textContent = countVisualChars(els.inputBody.value.trim()) + ' 字符';
+        els.imageCountPill.textContent = state.images.length + '/18 张';
+        els.imageCountPill.className = 'counter-pill' + (state.images.length > MAX_IMAGES ? ' over' : '');
+      }
+
+      function renderImages() {
+        els.imageGrid.textContent = '';
+        state.images.forEach((img, index) => {
+          const item = document.createElement('div');
+          item.className = 'image-item';
+
+          const preview = document.createElement('img');
+          preview.className = 'image-thumb';
+          preview.src = img.data;
+          preview.alt = img.name;
+
+          const meta = document.createElement('div');
+          meta.className = 'image-meta';
+
+          const nameDiv = document.createElement('div');
+          nameDiv.className = 'image-name';
+          nameDiv.textContent = '#' + (index + 1) + ' ' + img.name;
+          nameDiv.title = img.name;
+
+          const sizeDiv = document.createElement('div');
+          sizeDiv.textContent = formatBytes(img.size);
+
+          const actions = document.createElement('div');
+          actions.className = 'image-actions';
+
+          const btnLeft = document.createElement('button');
+          btnLeft.type = 'button';
+          btnLeft.className = 'btn-mini';
+          btnLeft.textContent = '←';
+          btnLeft.disabled = index === 0;
+          btnLeft.addEventListener('click', () => {
+            if (index === 0) return;
+            const tmp = state.images[index - 1];
+            state.images[index - 1] = state.images[index];
+            state.images[index] = tmp;
+            renderImages();
+          });
+
+          const btnRight = document.createElement('button');
+          btnRight.type = 'button';
+          btnRight.className = 'btn-mini';
+          btnRight.textContent = '→';
+          btnRight.disabled = index === state.images.length - 1;
+          btnRight.addEventListener('click', () => {
+            if (index === state.images.length - 1) return;
+            const tmp = state.images[index + 1];
+            state.images[index + 1] = state.images[index];
+            state.images[index] = tmp;
+            renderImages();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-mini';
+          btnDel.textContent = '移除';
+          btnDel.addEventListener('click', () => {
+            state.images.splice(index, 1);
+            renderImages();
+          });
+
+          actions.append(btnLeft, btnRight, btnDel);
+          meta.append(nameDiv, sizeDiv, actions);
+          item.append(preview, meta);
+          els.imageGrid.append(item);
+        });
+        updateCounters();
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('读取文件失败: ' + file.name));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        const rejected = [];
+        for (const file of files) {
+          const ext = getExt(file.name);
+          const mime = String(file.type || '').toLowerCase();
+          if (!ALLOWED_EXTS.has(ext) || (mime && !ALLOWED_MIMES.has(mime))) {
+            rejected.push(file.name + '（仅支持 jpg/jpeg/png/webp）');
+            continue;
+          }
+          if (state.images.length >= MAX_IMAGES) {
+            rejected.push(file.name + '（已达到 18 张上限）');
+            continue;
+          }
+          const data = await readFileAsDataUrl(file);
+          state.images.push({
+            name: file.name,
+            type: mime || 'image/png',
+            size: file.size,
+            data
+          });
+        }
+
+        renderImages();
+        if (rejected.length > 0) {
+          renderSimpleError('部分图片未添加：' + rejected.join('；'));
+        }
+      }
+
+      function getSelectedPlatforms() {
+        const out = [];
+        if (els.platBili.checked) out.push('bilibili');
+        if (els.platXhs.checked) out.push('xiaohongshu');
+        return out;
+      }
+
+      function buildPayload(mode) {
+        const payload = {
+          title: els.inputTitle.value.trim(),
+          bili_title: els.inputBiliTitle.value.trim(),
+          xhs_title: els.inputXhsTitle.value.trim(),
+          tags: els.inputTags.value.trim(),
+          bili_image_position: els.selectBiliPos.value,
+          platforms: getSelectedPlatforms(),
+          body: els.inputBody.value,
+          autoTrim: els.chkAutoTrim.checked,
+          keepOpen: els.chkKeepOpen.checked,
+          images: state.images.map((img) => ({
+            name: img.name,
+            type: img.type,
+            data: img.data
+          }))
+        };
+        if (els.inputBiliTags.value.trim()) {
+          payload.bili_tags = els.inputBiliTags.value.trim();
+        }
+        if (els.inputXhsTags.value.trim()) {
+          payload.xhs_tags = els.inputXhsTags.value.trim();
+        }
+        if (els.inputCdpUrl.value.trim()) {
+          payload.cdpUrl = els.inputCdpUrl.value.trim();
+        }
+        if (mode) {
+          payload.mode = mode;
+        }
+        return payload;
+      }
+
+      function setBusy(busy) {
+        state.busy = busy;
+        els.btnCheckLogin.disabled = busy;
+        els.btnValidate.disabled = busy;
+        els.btnPrefill.disabled = busy;
+        els.btnPublish.disabled = busy;
+      }
+
+      function createAlertBox(kind, titleText, items) {
+        const box = document.createElement('div');
+        box.className = 'alert-box ' + kind;
+        const strong = document.createElement('strong');
+        strong.textContent = titleText;
+        box.append(strong);
+        if (Array.isArray(items) && items.length > 0) {
+          const ul = document.createElement('ul');
+          for (const msg of items) {
+            const li = document.createElement('li');
+            li.textContent = String(msg);
+            ul.append(li);
+          }
+          box.append(ul);
+        }
+        return box;
+      }
+
+      function renderSimpleError(msg) {
+        els.feedbackArea.textContent = '';
+        els.feedbackArea.append(createAlertBox('err', msg));
+      }
+
+      function statusBadgeClass(status) {
+        if (status === 'PUBLISHED' || status === 'PREFILLED') return 'badge ok';
+        if (status === 'AUTH_REQUIRED' || status === 'CAPTCHA_REQUIRED') return 'badge warn';
+        return 'badge err';
+      }
+
+      function renderFeedback(data, kind) {
+        els.feedbackArea.textContent = '';
+
+        if (data.error) {
+          els.feedbackArea.append(createAlertBox('err', data.error));
+        }
+        if (Array.isArray(data.errors) && data.errors.length > 0) {
+          els.feedbackArea.append(createAlertBox('err', '预检未通过', data.errors));
+        }
+        if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+          els.feedbackArea.append(createAlertBox('warn', '提示信息', data.warnings));
+        }
+
+        if (kind === 'validate' && data.ok && data.resolved) {
+          const summary = [
+            '目标平台：' + data.resolved.platforms.join(', '),
+            'B站标题：' + data.resolved.bili.title + '（' + countVisualChars(data.resolved.bili.title) + '/30）',
+            '小红书标题：' + data.resolved.xhs.title + '（' + countVisualChars(data.resolved.xhs.title) + '/20）',
+            '配图数量：' + data.resolved.xhs.images.length + ' 张'
+          ];
+          els.feedbackArea.append(createAlertBox('ok', '预检校验通过', summary));
+          return;
+        }
+
+        if (Array.isArray(data.results) && data.results.length > 0) {
+          const bannerKind = data.ok ? 'ok' : 'warn';
+          const bannerTitle = (data.mode === 'publish' ? '直接发布' : '预填确认') +
+            (data.ok ? '全部完成' : '部分或全部需要处理') +
+            (typeof data.totalDurationMs === 'number' ? '（总耗时 ' + data.totalDurationMs + ' ms）' : '');
+          els.feedbackArea.append(createAlertBox(bannerKind, bannerTitle));
+
+          const list = document.createElement('div');
+          list.className = 'receipt-list';
+          for (const r of data.results) {
+            const card = document.createElement('div');
+            card.className = 'receipt-card';
+
+            const top = document.createElement('div');
+            top.className = 'receipt-top';
+
+            const plat = document.createElement('span');
+            plat.className = 'receipt-platform';
+            plat.textContent = r.platform === 'bilibili' ? 'B 站专栏图文' : r.platform === 'xiaohongshu' ? '小红书图文' : String(r.platform);
+
+            const badge = document.createElement('span');
+            badge.className = statusBadgeClass(r.status);
+            badge.textContent = String(r.status);
+
+            top.append(plat, badge);
+
+            const details = document.createElement('div');
+            details.className = 'receipt-details';
+
+            const addLine = (label, val) => {
+              if (val === undefined || val === null || val === '') return;
+              const div = document.createElement('div');
+              div.textContent = label + '：' + String(val);
+              details.append(div);
+            };
+
+            addLine('标题', r.title);
+            addLine('图片数', r.imageCount);
+            addLine('耗时', typeof r.durationMs === 'number' ? r.durationMs + ' ms' : '');
+            addLine('说明', r.message);
+            addLine('页面地址', r.url);
+            addLine('调试截图', r.debugScreenshot);
+
+            card.append(top, details);
+            list.append(card);
+          }
+          els.feedbackArea.append(list);
+        }
+      }
+
+      async function postApi(endpoint, body) {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Session-Token': SESSION_TOKEN
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: '服务返回非 JSON 响应 (HTTP ' + res.status + ')' }));
+        return { status: res.status, data };
+      }
+
+      async function handleAction(actionKind, mode) {
+        if (state.busy) return;
+        setBusy(true);
+        els.feedbackArea.textContent = '';
+        els.feedbackArea.append(createAlertBox('ok', actionKind === 'validate' ? '正在校验...' : mode === 'publish' ? '正在执行发布...' : '正在执行预填...'));
+
+        try {
+          const endpoint = actionKind === 'validate' ? '/api/validate' : '/api/publish';
+          const { data } = await postApi(endpoint, buildPayload(mode));
+          renderFeedback(data, actionKind);
+        } catch (err) {
+          renderSimpleError(err && err.message ? err.message : '请求失败');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function handleCheckLogin() {
+        if (state.busy) return;
+        setBusy(true);
+        els.loginStatusContainer.style.display = 'block';
+        els.loginStatusRow.textContent = '正在探测浏览器登录态...';
+
+        try {
+          const body = { platforms: getSelectedPlatforms() };
+          if (els.inputCdpUrl.value.trim()) body.cdpUrl = els.inputCdpUrl.value.trim();
+          const { data } = await postApi('/api/check', body);
+          els.loginStatusRow.textContent = '';
+          if (!data.statuses) {
+            const errBadge = document.createElement('span');
+            errBadge.className = 'badge err';
+            errBadge.textContent = data.error || '登录态检测失败';
+            els.loginStatusRow.append(errBadge);
+            return;
+          }
+          for (const [plat, info] of Object.entries(data.statuses)) {
+            const pill = document.createElement('span');
+            pill.className = 'badge ' + (info && info.loggedIn ? 'ok' : 'warn');
+            const label = plat === 'bilibili' ? 'B站' : plat === 'xiaohongshu' ? '小红书' : plat;
+            pill.textContent = label + '：' + (info && info.loggedIn ? '已登录' : '未登录 / 需扫码');
+            els.loginStatusRow.append(pill);
+          }
+        } catch (err) {
+          els.loginStatusRow.textContent = '检测出错：' + (err && err.message ? err.message : String(err));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      els.inputTitle.addEventListener('input', updateCounters);
+      els.inputBiliTitle.addEventListener('input', updateCounters);
+      els.inputXhsTitle.addEventListener('input', updateCounters);
+      els.inputBody.addEventListener('input', updateCounters);
+      els.chkAutoTrim.addEventListener('change', updateCounters);
+
+      els.dropzone.addEventListener('click', () => els.fileInput.click());
+      els.dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          els.fileInput.click();
+        }
+      });
+      els.fileInput.addEventListener('change', async (e) => {
+        await handleFiles(e.target.files);
+        els.fileInput.value = '';
+      });
+      els.dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.dropzone.classList.add('dragover');
+      });
+      els.dropzone.addEventListener('dragleave', () => {
+        els.dropzone.classList.remove('dragover');
+      });
+      els.dropzone.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        els.dropzone.classList.remove('dragover');
+        await handleFiles(e.dataTransfer ? e.dataTransfer.files : []);
+      });
+
+      els.btnCheckLogin.addEventListener('click', handleCheckLogin);
+      els.btnValidate.addEventListener('click', () => handleAction('validate'));
+      els.btnPrefill.addEventListener('click', () => handleAction('publish', 'prefill'));
+      els.btnPublish.addEventListener('click', () => handleAction('publish', 'publish'));
+
+      updateCounters();
+    })();
+  </script>
+</body>
+</html>

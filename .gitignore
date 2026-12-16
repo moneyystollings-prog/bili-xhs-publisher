@@ -1,0 +1,10 @@
+node_modules/
+.profiles/
+debug/
+tmp/
+.env
+*.log
+.superpowers/
+docs/superpowers/
+.DS_Store
+Thumbs.db
